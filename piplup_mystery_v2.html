@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WHO KILLED PIPLUP? — A Noir Mystery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Special+Elite&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --noir-black: #0a0a0f;
+  --noir-dark: #111118;
+  --noir-card: #16161e;
+  --noir-panel: #1c1c26;
+  --ink: #e8e0d0;
+  --ink-dim: #9a9080;
+  --ink-faint: #3a3830;
+  --gold: #c9a84c;
+  --gold-dim: #7a6030;
+  --red: #c0392b;
+  --red-dim: #6b1f18;
+  --blue-cold: #4a6fa5;
+  --blue-accent: #7ab3e0;
+  --orange-warn: #e67e22;
+  --border: rgba(201,168,76,0.18);
+  --border-bright: rgba(201,168,76,0.5);
+  --rain: rgba(100,140,180,0.05);
+  --base-font: 18px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--noir-black);
+  color: var(--ink);
+  font-family: 'Crimson Text', Georgia, serif;
+  font-size: var(--base-font);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content:'';
+  position:fixed; inset:0; z-index:0;
+  background: repeating-linear-gradient(95deg,transparent 0px,transparent 2px,var(--rain) 2px,var(--rain) 3px,transparent 3px,transparent 60px);
+  pointer-events:none;
+  animation: rainMove 0.9s linear infinite;
+}
+@keyframes rainMove { from{background-position:0 0} to{background-position:-20px 80px} }
+
+body::after {
+  content:''; position:fixed; inset:0; z-index:1;
+  background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.65) 100%);
+  pointer-events:none;
+}
+
+#app { position:relative; z-index:2; min-height:100vh; display:flex; flex-direction:column; align-items:center; }
+
+/* ── SPLASH ── */
+#splash {
+  width:100%; min-height:100vh;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:48px 24px; text-align:center;
+}
+
+.splash-eyebrow {
+  font-family:'Special Elite',monospace;
+  font-size:13px; letter-spacing:0.5em; color:var(--gold);
+  margin-bottom:22px; opacity:0.85; text-transform:uppercase;
+}
+
+.splash-title {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(48px,8vw,96px); font-weight:900; line-height:0.95;
+  color:var(--ink);
+  text-shadow:0 0 60px rgba(201,168,76,0.3),0 2px 4px rgba(0,0,0,0.8);
+  margin-bottom:10px;
+}
+
+.splash-subtitle {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(18px,2.8vw,30px); font-style:italic; color:var(--gold);
+  letter-spacing:0.05em; margin-bottom:44px;
+}
+
+.splash-divider {
+  width:130px; height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  margin:0 auto 40px;
+}
+
+.splash-intro {
+  font-size:clamp(17px,2vw,21px); line-height:1.9; color:var(--ink-dim);
+  max-width:600px; margin:0 auto 44px; font-style:italic;
+}
+
+.victim-frame {
+  border:1px solid var(--border-bright); padding:18px;
+  background:var(--noir-card); position:relative; display:inline-block;
+}
+.victim-frame::before,.victim-frame::after {
+  content:''; position:absolute; width:12px; height:12px;
+  border-color:var(--gold); border-style:solid;
+}
+.victim-frame::before { top:-1px; left:-1px; border-width:2px 0 0 2px; }
+.victim-frame::after  { bottom:-1px; right:-1px; border-width:0 2px 2px 0; }
+
+.victim-label {
+  font-family:'Special Elite',monospace;
+  font-size:12px; letter-spacing:0.3em; color:var(--red);
+  text-transform:uppercase; margin-top:12px; text-align:center;
+}
+
+.splash-victim { margin:0 auto 48px; }
+
+.btn-primary {
+  font-family:'Special Elite',monospace;
+  font-size:15px; letter-spacing:0.3em; text-transform:uppercase;
+  color:var(--noir-black); background:var(--gold);
+  border:none; padding:18px 52px; cursor:pointer; transition:all 0.2s;
+  position:relative; overflow:hidden;
+}
+.btn-primary::before {
+  content:''; position:absolute; inset:0;
+  background:rgba(255,255,255,0.15); transform:translateX(-100%); transition:transform 0.3s;
+}
+.btn-primary:hover::before { transform:translateX(0); }
+.btn-primary:hover { box-shadow:0 0 30px rgba(201,168,76,0.4); }
+
+/* ── GAME ── */
+#game { display:none; width:100%; max-width:1140px; padding:22px 22px 60px; }
+
+.game-header {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:18px 0 14px; border-bottom:1px solid var(--border); margin-bottom:26px;
+}
+
+.game-title { font-family:'Playfair Display',serif; font-size:22px; font-weight:700; color:var(--gold); }
+.case-file  { font-family:'Special Elite',monospace; font-size:12px; letter-spacing:0.22em; color:var(--ink-dim); margin-top:3px; }
+
+.header-right { display:flex; gap:10px; align-items:center; }
+
+.notes-btn {
+  font-family:'Special Elite',monospace; font-size:11px; letter-spacing:0.2em;
+  text-transform:uppercase; color:var(--gold); background:transparent;
+  border:1px solid var(--gold-dim); padding:9px 20px; cursor:pointer; transition:all 0.2s;
+}
+.notes-btn:hover { border-color:var(--gold); background:rgba(201,168,76,0.08); }
+
+.scene-description {
+  background:var(--noir-card); border:1px solid var(--border);
+  border-left:3px solid var(--gold); padding:18px 24px; margin-bottom:26px;
+  font-size:17px; line-height:1.8; color:var(--ink-dim); font-style:italic; position:relative;
+}
+.scene-description::before {
+  content:'SCENE'; position:absolute; top:-9px; left:20px;
+  font-family:'Special Elite',monospace; font-size:10px; letter-spacing:0.3em;
+  color:var(--gold); background:var(--noir-card); padding:0 10px;
+}
+
+.progress-bar { background:var(--ink-faint); height:2px; margin-bottom:10px; }
+.progress-fill { height:100%; background:var(--gold); transition:width 0.5s ease; }
+.progress-label {
+  font-family:'Special Elite',monospace; font-size:11px; letter-spacing:0.22em;
+  color:var(--ink-dim); text-align:right; margin-bottom:26px; text-transform:uppercase;
+}
+
+/* ── NPC GRID ── */
+.npc-grid {
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(195px,1fr));
+  gap:18px; margin-bottom:30px;
+}
+
+.npc-card {
+  background:var(--noir-card); border:1px solid var(--border);
+  cursor:pointer; transition:all 0.25s; position:relative; overflow:hidden;
+}
+.npc-card::after {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(135deg,rgba(201,168,76,0.05),transparent);
+  opacity:0; transition:opacity 0.25s;
+}
+.npc-card:hover { border-color:var(--border-bright); transform:translateY(-2px); }
+.npc-card:hover::after { opacity:1; }
+.npc-card.interviewed  { border-color:rgba(74,111,165,0.5); }
+.npc-card.silenced     { border-color:rgba(192,57,43,0.4); opacity:0.6; }
+.npc-card.selected     { border-color:var(--gold); box-shadow:0 0 22px rgba(201,168,76,0.2); }
+
+.npc-portrait-img { width:100%; display:block; }
+.npc-info { padding:13px 15px; }
+.npc-name { font-family:'Playfair Display',serif; font-size:18px; font-weight:700; color:var(--ink); margin-bottom:4px; }
+.npc-role { font-family:'Special Elite',monospace; font-size:11px; letter-spacing:0.18em; color:var(--ink-dim); text-transform:uppercase; margin-bottom:7px; }
+.npc-status { font-family:'Special Elite',monospace; font-size:10px; letter-spacing:0.14em; color:var(--gold-dim); text-transform:uppercase; }
+.npc-card.interviewed .npc-status { color:var(--blue-accent); }
+.npc-card.silenced    .npc-status { color:var(--red); }
+
+/* ── DIALOGUE PANEL ── */
+#dialogue-panel {
+  display:none; background:var(--noir-card); border:1px solid var(--border);
+  position:relative; overflow:hidden; margin-bottom:28px;
+}
+#dialogue-panel::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+}
+
+.dialogue-header {
+  display:flex; align-items:center; gap:18px;
+  padding:18px 22px; border-bottom:1px solid var(--border);
+}
+
+.dialogue-portrait-small { width:64px; height:64px; flex-shrink:0; }
+
+.dialogue-npc-name { font-family:'Playfair Display',serif; font-size:21px; font-weight:700; color:var(--ink); }
+.dialogue-npc-role { font-family:'Special Elite',monospace; font-size:11px; letter-spacing:0.18em; color:var(--ink-dim); text-transform:uppercase; margin-top:3px; }
+
+.close-btn { margin-left:auto; background:transparent; border:none; color:var(--ink-dim); font-size:22px; cursor:pointer; padding:4px 10px; transition:color 0.2s; }
+.close-btn:hover { color:var(--ink); }
+
+/* Intro snippet */
+.character-intro {
+  background:var(--noir-panel); border-left:3px solid var(--gold);
+  padding:16px 22px; margin:18px 22px 0;
+  font-size:17px; line-height:1.8; color:var(--ink-dim); font-style:italic;
+  position:relative;
+}
+.character-intro::before {
+  content:'BRIEFING'; position:absolute; top:-9px; left:16px;
+  font-family:'Special Elite',monospace; font-size:10px; letter-spacing:0.3em;
+  color:var(--gold); background:var(--noir-panel); padding:0 8px;
+}
+
+.dialogue-body { padding:22px; }
+
+/* Question tabs */
+.question-tabs { display:flex; flex-wrap:wrap; gap:9px; margin-bottom:20px; }
+
+.q-tab {
+  font-family:'Special Elite',monospace; font-size:12px; letter-spacing:0.1em;
+  text-transform:uppercase; color:var(--ink-dim); background:transparent;
+  border:1px solid var(--ink-faint); padding:10px 16px; cursor:pointer;
+  transition:all 0.2s; text-align:left; line-height:1.4; max-width:220px;
+}
+.q-tab:hover { border-color:var(--gold-dim); color:var(--ink); }
+.q-tab.active   { border-color:var(--gold); color:var(--gold); background:rgba(201,168,76,0.08); }
+.q-tab.answered { border-color:var(--blue-cold); color:var(--blue-accent); }
+.q-tab.warned   { border-color:var(--orange-warn); color:var(--orange-warn); }
+.q-tab.maxed    { border-color:var(--red-dim); color:var(--red); opacity:0.7; }
+.q-tab.silenced-tab { border-color:var(--red-dim); color:var(--red-dim); cursor:not-allowed; opacity:0.5; text-decoration:line-through; }
+
+/* Ask count badge */
+.q-tab .ask-count {
+  display:inline-block; margin-left:6px; font-size:10px;
+  color:var(--ink-faint); vertical-align:middle;
+}
+.q-tab.warned   .ask-count { color:var(--orange-warn); }
+.q-tab.maxed    .ask-count { color:var(--red); }
+
+/* Answer box */
+.answer-box {
+  background:var(--noir-panel); border-left:3px solid var(--gold);
+  padding:20px 24px; min-height:110px; position:relative;
+}
+.answer-speaker {
+  font-family:'Playfair Display',serif; font-style:italic;
+  color:var(--gold); margin-bottom:10px; font-size:16px;
+}
+.answer-content { font-size:19px; line-height:1.85; color:var(--ink); }
+.answer-content.fade-in { animation:fadeIn 0.35s ease; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(5px)} to{opacity:1;transform:none} }
+
+/* Irritation level indicator */
+.irritation-bar {
+  display:flex; gap:4px; align-items:center; margin-top:12px;
+}
+.irritation-dot {
+  width:8px; height:8px; border-radius:50%;
+  border:1px solid var(--ink-faint); background:transparent;
+  transition:all 0.3s;
+}
+.irritation-dot.lit { background:var(--orange-warn); border-color:var(--orange-warn); }
+.irritation-dot.red { background:var(--red); border-color:var(--red); }
+.irritation-label { font-family:'Special Elite',monospace; font-size:10px; letter-spacing:0.2em; color:var(--ink-dim); margin-left:6px; }
+
+/* ── ACCUSATION ── */
+#accuse-panel {
+  display:none; background:var(--noir-card); border:1px solid var(--red-dim);
+  padding:32px; margin-top:24px; text-align:center; position:relative;
+}
+#accuse-panel::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:2px;
+  background:linear-gradient(90deg,transparent,var(--red),transparent);
+}
+.accuse-title { font-family:'Playfair Display',serif; font-size:26px; font-weight:700; color:var(--red); margin-bottom:10px; }
+.accuse-sub   { font-size:17px; color:var(--ink-dim); font-style:italic; margin-bottom:28px; }
+.accuse-grid  { display:flex; flex-wrap:wrap; gap:14px; justify-content:center; margin-bottom:24px; }
+.accuse-btn {
+  font-family:'Special Elite',monospace; font-size:12px; letter-spacing:0.2em;
+  text-transform:uppercase; color:var(--ink); background:transparent;
+  border:1px solid var(--ink-faint); padding:14px 22px; cursor:pointer;
+  transition:all 0.2s; min-width:160px;
+}
+.accuse-btn:hover { border-color:var(--red); color:var(--red); box-shadow:0 0 14px rgba(192,57,43,0.2); }
+
+/* ── VERDICT ── */
+#verdict { display:none; width:100%; min-height:100vh; align-items:center; justify-content:center; padding:48px 24px; }
+.verdict-card {
+  background:var(--noir-card); border:1px solid var(--border);
+  padding:52px; max-width:720px; width:100%; text-align:center; position:relative;
+}
+.verdict-card::before,.verdict-card::after {
+  content:''; position:absolute; width:26px; height:26px;
+  border-color:var(--gold); border-style:solid;
+}
+.verdict-card::before { top:-1px; left:-1px; border-width:2px 0 0 2px; }
+.verdict-card::after  { bottom:-1px; right:-1px; border-width:0 2px 2px 0; }
+.verdict-eyebrow { font-family:'Special Elite',monospace; font-size:13px; letter-spacing:0.4em; margin-bottom:22px; }
+.verdict-correct { color:var(--gold); }
+.verdict-wrong   { color:var(--red); }
+.verdict-headline { font-family:'Playfair Display',serif; font-size:clamp(30px,5vw,56px); font-weight:900; line-height:1.1; margin-bottom:18px; }
+.verdict-divider { width:64px; height:1px; background:linear-gradient(90deg,transparent,var(--gold),transparent); margin:22px auto; }
+.verdict-text { font-size:19px; line-height:1.9; color:var(--ink-dim); font-style:italic; margin-bottom:34px; }
+.verdict-contradiction {
+  background:var(--noir-panel); border-left:3px solid var(--red);
+  padding:18px 22px; text-align:left; margin-bottom:30px; font-size:17px; line-height:1.8;
+}
+.verdict-contradiction .label {
+  font-family:'Special Elite',monospace; font-size:11px; letter-spacing:0.25em;
+  color:var(--red); margin-bottom:8px; display:block;
+}
+
+/* ── NOTES ── */
+#notes-panel {
+  display:none; position:fixed; inset:0; z-index:100;
+  background:rgba(0,0,0,0.88); align-items:center; justify-content:center; padding:22px;
+}
+#notes-panel.open { display:flex; }
+.notes-card {
+  background:var(--noir-card); border:1px solid var(--border);
+  max-width:680px; width:100%; max-height:85vh; overflow-y:auto;
+  padding:36px; position:relative;
+}
+.notes-title { font-family:'Playfair Display',serif; font-size:26px; font-weight:700; color:var(--gold); margin-bottom:22px; padding-bottom:14px; border-bottom:1px solid var(--border); }
+.notes-close { position:absolute; top:18px; right:18px; background:transparent; border:none; color:var(--ink-dim); font-size:24px; cursor:pointer; }
+.note-entry { padding:14px 0; border-bottom:1px solid var(--ink-faint); font-size:17px; line-height:1.7; }
+.note-entry:last-child { border-bottom:none; }
+.note-npc   { font-family:'Playfair Display',serif; font-style:italic; color:var(--gold); font-size:17px; }
+.note-topic { font-family:'Special Elite',monospace; font-size:11px; letter-spacing:0.2em; color:var(--ink-dim); margin:3px 0 5px; }
+.empty-notes { color:var(--ink-dim); font-style:italic; font-size:17px; }
+
+/* Silenced overlay message */
+.silenced-msg {
+  background:rgba(192,57,43,0.1); border:1px solid var(--red-dim);
+  padding:16px 20px; font-size:18px; color:var(--red); font-style:italic;
+  margin-bottom:18px; display:none;
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ══ SPLASH ══ -->
+<div id="splash">
+  <div class="splash-eyebrow">Case File No. 001 · Jambol Place, Singapore</div>
+  <div class="splash-title">WHO KILLED<br>PIPLUP?</div>
+  <div class="splash-subtitle">A Noir Mystery in Five Suspects</div>
+  <div class="splash-divider"></div>
+  <p class="splash-intro">A humid Tuesday night on Jambol Place. By morning, Piplup — the household's beloved penguin — lay dead in the garden, a single blow to the skull. Five people were in the house. One of them is a killer. The truth is buried in the lies.</p>
+  <div class="splash-victim">
+    <div class="victim-frame">
+      <svg width="150" height="150" viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg">
+        <rect width="140" height="140" fill="#0e1018"/>
+        <ellipse cx="70" cy="95" rx="34" ry="38" fill="#1a2a5e"/>
+        <ellipse cx="70" cy="102" rx="22" ry="26" fill="#c8d8e8"/>
+        <ellipse cx="70" cy="58" rx="30" ry="28" fill="#1a2a5e"/>
+        <ellipse cx="70" cy="63" rx="20" ry="18" fill="#c8d8e8"/>
+        <line x1="60" y1="56" x2="66" y2="58" stroke="#111" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="66" y1="58" x2="60" y2="60" stroke="#111" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="74" y1="56" x2="80" y2="58" stroke="#111" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="80" y1="58" x2="74" y2="60" stroke="#111" stroke-width="2.5" stroke-linecap="round"/>
+        <ellipse cx="70" cy="68" rx="7" ry="5" fill="#e8900a"/>
+        <path d="M58 38 Q55 26 62 22 Q65 35 64 40Z" fill="#3a5ab0"/>
+        <path d="M70 35 Q70 20 76 18 Q76 34 72 40Z" fill="#3a5ab0"/>
+        <path d="M80 38 Q84 26 80 22 Q76 35 76 40Z" fill="#3a5ab0"/>
+        <ellipse cx="70" cy="44" rx="5" ry="4" fill="#60aacc"/>
+        <ellipse cx="68.5" cy="42.5" rx="1.5" ry="1" fill="rgba(255,255,255,0.5)"/>
+        <ellipse cx="38" cy="95" rx="10" ry="18" fill="#1a2a5e" transform="rotate(-15,38,95)"/>
+        <ellipse cx="102" cy="95" rx="10" ry="18" fill="#1a2a5e" transform="rotate(15,102,95)"/>
+        <ellipse cx="58" cy="130" rx="10" ry="5" fill="#e8900a"/>
+        <ellipse cx="82" cy="130" rx="10" ry="5" fill="#e8900a"/>
+        <ellipse cx="70" cy="133" rx="30" ry="5" fill="rgba(0,0,0,0.5)"/>
+        <ellipse cx="85" cy="72" rx="4" ry="5" fill="#8b0000" opacity="0.7"/>
+        <path d="M85 67 Q88 72 85 77 Q82 72 85 67Z" fill="#8b0000" opacity="0.7"/>
+      </svg>
+      <div class="victim-label">✝ Piplup · Victim · Household Penguin</div>
+    </div>
+  </div>
+  <button class="btn-primary" onclick="startGame()">Open the Case File</button>
+</div>
+
+<!-- ══ GAME ══ -->
+<div id="game">
+  <div class="game-header">
+    <div>
+      <div class="game-title">WHO KILLED PIPLUP?</div>
+      <div class="case-file">Case File 001 — Jambol Place, Singapore</div>
+    </div>
+    <div class="header-right">
+      <button class="notes-btn" onclick="openNotes()">◈ Detective's Notes</button>
+    </div>
+  </div>
+  <div class="scene-description">The garden of 14 Jambol Place is cordoned off with police tape. The air is thick and hot. Piplup was found at 6:20 AM near the koi pond — blunt force trauma. The murder weapon: a heavy brass bookend shaped like a lion, now missing from the study. Five people were under this roof last night. None left. Somewhere in this house is a liar.</div>
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+  <div class="progress-label" id="progress-label">0 questions answered</div>
+  <div class="npc-grid" id="npc-grid"></div>
+  <div id="dialogue-panel">
+    <div class="dialogue-header" id="dialogue-header"></div>
+    <div class="character-intro" id="char-intro"></div>
+    <div class="dialogue-body">
+      <div class="silenced-msg" id="silenced-msg"></div>
+      <div class="question-tabs" id="question-tabs"></div>
+      <div class="answer-box">
+        <div class="answer-speaker" id="answer-speaker"></div>
+        <div class="answer-content" id="answer-content">Select a question to begin the interrogation.</div>
+        <div class="irritation-bar" id="irritation-bar"></div>
+      </div>
+    </div>
+  </div>
+  <div id="accuse-panel">
+    <div class="accuse-title">Make Your Accusation</div>
+    <div class="accuse-sub">You have enough information. Who killed Piplup?</div>
+    <div class="accuse-grid" id="accuse-grid"></div>
+  </div>
+</div>
+
+<!-- ══ VERDICT ══ -->
+<div id="verdict" style="display:flex">
+  <div class="verdict-card" id="verdict-card"></div>
+</div>
+
+<!-- ══ NOTES ══ -->
+<div id="notes-panel">
+  <div class="notes-card">
+    <div class="notes-title">◈ Detective's Notes</div>
+    <button class="notes-close" onclick="closeNotes()">✕</button>
+    <div id="notes-content"></div>
+  </div>
+</div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// MURDERER: randomly assigned each game
+// ═══════════════════════════════════════════════════════════
+const MURDERER_INDEX = Math.floor(Math.random() * 5);
+
+// ═══════════════════════════════════════════════════════════
+// CHARACTER DATA
+// ═══════════════════════════════════════════════════════════
+const NPCS = [
+  {
+    id: 'fiona',
+    name: 'Fiona',
+    role: 'Matriarch of the Household',
+    hue: 320,
+    intro: `Fiona runs this household the way she runs everything: with absolute precision and zero tolerance for disorder. She was seen watering her orchids at 5 AM. She claims she found Piplup at 6:20, but called the police at 6:47. That is a twenty-seven minute gap she has not explained.`,
+    irritation_lines: [
+      `"I have answered this. Must we go in circles?"`,
+      `"You are testing my patience, Detective. I do not enjoy being tested."`,
+      `"Ask me that one more time and this conversation is over."`,
+      `"This is the last time I will dignify that with a response."`
+    ],
+    silenced_line: `Fiona sets down her teacup with a precise click and folds her hands. "We are done here." She does not look at you again.`,
+    questions: [
+      {
+        id: 'q1',
+        text: 'Where were you between midnight and 6 AM?',
+        key: true,
+        innocent: `"I was in bed until five, when I rose to tend the orchids on the upper terrace. I came downstairs at six and discovered Piplup near the pond at approximately twenty past. It was a terrible shock."`,
+        guilty:   `"I was in bed the entire night — I did not wake until just before six. I went directly to the kitchen for tea. I found Piplup by accident, on my way to the garden."`,
+      },
+      {
+        id: 'q2',
+        text: 'What was your relationship with Piplup?',
+        key: false,
+        innocent: `"Piplup was mine. I chose him, I trained him. He followed me everywhere. Whoever did this will answer for it."`,
+        guilty:   `"Piplup was a pet. A charming one. I was fond of him, as one is fond of a well-behaved animal."`,
+      },
+      {
+        id: 'q3',
+        text: 'Did you hear anything unusual during the night?',
+        key: false,
+        innocent: `"Nothing until I went outside. The garden was silent. Too silent — the frogs near the pond had stopped calling. I noticed it but thought nothing of it at the time."`,
+        guilty:   `"I sleep with earplugs. I heard nothing at all. A bomb could have gone off and I would not have known."`,
+      },
+      {
+        id: 'q4',
+        text: 'Where is the brass lion bookend that was in the study?',
+        key: true,
+        innocent: `"It was on the second shelf of my study as of yesterday evening. I used it to prop up the household accounts binder. If it is missing now, someone took it from my study — and that is a violation I take very seriously."`,
+        guilty:   `"I have no idea. I rarely go into the study at night — that is Shiyao's space. You should ask him."`,
+      },
+      {
+        id: 'q5',
+        text: 'Did anyone in the household have a reason to harm Piplup?',
+        key: false,
+        innocent: `"Zachary complained about the noise Piplup made. And Yu Chou was always nervous around animals. But harm him? That is a very different thing."`,
+        guilty:   `"No. Piplup was beloved by everyone here. I cannot think of a single person who would wish him ill."`,
+      },
+      {
+        id: 'q6',
+        text: 'When did you last see Piplup alive?',
+        key: true,
+        innocent: `"At ten o'clock last night. He was in the garden. I called him inside — he usually sleeps in the utility room — but he would not come. I left him there."`,
+        guilty:   `"At dinner. Around seven-thirty. He was perfectly fine, eating his fish. After that I went upstairs and did not come down again until morning."`,
+      },
+      {
+        id: 'q7',
+        text: 'Did you notice anything different about the garden this morning?',
+        key: false,
+        innocent: `"The koi pond gate was open. I always keep it latched because of the herons. Someone had unlatched it — or left through it in a hurry."`,
+        guilty:   `"Just Piplup. I was too distressed to notice anything else. I went straight back inside to call the police."`,
+      },
+      {
+        id: 'q8',
+        text: 'How did you get along with the rest of the household last night?',
+        key: false,
+        innocent: `"Dinner was tense. Shiyao is going through a difficult period at work. There was an argument — he raised his voice. I put an end to it. The boys went to their rooms. Typical."`,
+        guilty:   `"A perfectly normal evening. Dinner was quiet, everyone retired early. No drama whatsoever."`,
+      },
+      {
+        id: 'q9',
+        text: 'Why did you wait 27 minutes to call the police after finding Piplup?',
+        key: true,
+        innocent: `"...That is a fair question. I was in shock. I sat with him for a while. I know it seems cold to say that, but I needed a moment. I called as soon as I was composed."`,
+        guilty:   `"Twenty-seven minutes? I don't see how that is relevant. I was distressed. I may have lost track of time. People react to shock differently, Detective."`,
+      },
+      {
+        id: 'q10',
+        text: 'Is there anything you have not told me that I should know?',
+        key: false,
+        innocent: `"...Shiyao found out last month that I had been considering refinancing the house without telling him. Piplup was the one who knocked over the papers I had left out. He saw them. Shiyao was furious with me."`,
+        guilty:   `"Nothing comes to mind. I have been completely forthcoming with you, Detective."`,
+      }
+    ]
+  },
+  {
+    id: 'kip',
+    name: 'Kip',
+    role: 'Second Son',
+    hue: 200,
+    intro: `Kip is seventeen and cultivates an air of pleasant confusion — it is difficult to tell if it is genuine. He was found asleep on the living room sofa at 6 AM, still in his clothes from the night before. He says he fell asleep watching videos. His phone, however, shows no activity after midnight.`,
+    irritation_lines: [
+      `"Huh? Oh — yeah, I already said that, didn't I?"`,
+      `"You keep asking me the same stuff. I don't remember anything new."`,
+      `"I really don't know, man. Can we — can I get some water or something?"`,
+      `"This is like... I already said everything I know. I swear."`
+    ],
+    silenced_line: `Kip pulls his hoodie up over his face and curls into the sofa. "I'm done talking," he mumbles. "Get my mum's lawyer."`,
+    questions: [
+      {
+        id: 'q1',
+        text: 'Where were you between midnight and 6 AM?',
+        key: false,
+        innocent: `"Sofa. Living room. I was watching videos on my phone — I fell asleep like around... two? Or maybe one-thirty. I don't know exactly."`,
+        guilty:   `"I was in my room the whole night. Went to bed at like eleven. Slept straight through."`,
+      },
+      {
+        id: 'q2',
+        text: 'When did you last see Piplup alive?',
+        key: true,
+        innocent: `"In the garden? Around eleven — I went out for some air and he was just waddling around by the pond. He tried to steal my crackers. Classic."`,
+        guilty:   `"Dinner. He was at dinner. He always sits near Mum and she feeds him bits of fish. After dinner I went upstairs and didn't go back down."`,
+      },
+      {
+        id: 'q3',
+        text: 'Your phone shows no activity after midnight. Can you explain that?',
+        key: true,
+        innocent: `"Oh — yeah, my phone died. I forgot to charge it. I found the charger and plugged it in around midnight and then just... knocked out. That's it."`,
+        guilty:   `"I was in my room. Asleep. I told you. Obviously no phone activity if I'm sleeping."`,
+      },
+      {
+        id: 'q4',
+        text: 'Did you hear anything unusual during the night?',
+        key: false,
+        innocent: `"I thought I heard... like a thud? And Piplup made that sound he makes when he's upset — like a kind of honk. But it was faint and I was half asleep so I thought it was a dream."`,
+        guilty:   `"Nothing. I had my AirPods in. I hear nothing with those in."`,
+      },
+      {
+        id: 'q5',
+        text: 'Did Piplup have any enemies in the household?',
+        key: false,
+        innocent: `"Zach hated when Piplup went into his room. One time Piplup knocked over his whole shelf of trophies. Zach was SO angry. He said — and I quote — 'that bird is going to disappear one day'."`,
+        guilty:   `"No, everyone loved Piplup. He was great. Bit annoying sometimes but like... who would hurt him?"`,
+      },
+      {
+        id: 'q6',
+        text: 'Were you really asleep all night, or is there something you\'re not telling me?',
+        key: true,
+        innocent: `"Okay... okay. I did wake up. Around three. I heard something outside. I looked out the window and I saw someone in the garden — near the pond. I couldn't see who. I thought it was Mum doing her weird night garden thing. So I went back to sleep."`,
+        guilty:   `"Yes, I was asleep. I'm not hiding anything. Why would I hide anything?"`,
+      },
+      {
+        id: 'q7',
+        text: 'What is your relationship like with your brother Zachary?',
+        key: false,
+        innocent: `"It's fine. Normal. He's ambitious and I'm... not, which means we don't compete much. He does his thing, I do mine. We get along fine."`,
+        guilty:   `"Normal brotherly stuff. Close when we were kids, a bit distant now. Nothing unusual."`,
+      },
+      {
+        id: 'q8',
+        text: 'How was the dinner atmosphere last night?',
+        key: false,
+        innocent: `"Honestly really bad. Dad got that letter — the one about his job — and Mum was weird about it. Zach kept trying to talk business and Dad just stared at his food. I ate fast and left."`,
+        guilty:   `"Normal dinner. Nothing special. Everyone was pretty tired."`,
+      },
+      {
+        id: 'q9',
+        text: 'Did you go outside at any point during the night?',
+        key: false,
+        innocent: `"Yeah — I said, around eleven. And then no. Not after that. The garden gives me the creeps at night anyway."`,
+        guilty:   `"No. I was inside. All night. On the sofa, then in my room. I didn't go outside."`,
+      },
+      {
+        id: 'q10',
+        text: 'Is there something you are afraid to tell me?',
+        key: false,
+        innocent: `"...Not really. I just — I feel bad I didn't go outside when I heard the noise. Maybe I could have done something."`,
+        guilty:   `"No! Why does everyone think I'm hiding something? I'm just not that articulate under pressure."`,
+      }
+    ]
+  },
+  {
+    id: 'zachary',
+    name: 'Zachary',
+    role: 'Elder Son',
+    hue: 45,
+    intro: `Zachary, twenty-three, is the kind of person who has a five-year plan tattooed on the inside of his skull. He returned home two weeks ago from a stint abroad, ostensibly to "help the family." Three separate people have mentioned his name without being prompted. He was seen in the study at 11 PM by Yu Chou. He claims he was not.`,
+    irritation_lines: [
+      `"I've been very patient, Detective. Let's not push it."`,
+      `"I run a tighter schedule than this interrogation. Make it count."`,
+      `"You're going in circles. I don't respect circular thinking."`,
+      `"One more time and I'm calling my lawyer. I am not joking."`
+    ],
+    silenced_line: `Zachary straightens his collar, picks up his phone from the table, and walks out of the room without a word. The door clicks shut with unnerving gentleness.`,
+    questions: [
+      {
+        id: 'q1',
+        text: 'Where were you between midnight and 6 AM?',
+        key: false,
+        innocent: `"In my room. I was on a call with a contact in London until about one AM — that's a six-hour time difference, so they were wrapping up their day. After that I worked on my proposal until two, then slept."`,
+        guilty:   `"In my room. Slept from around ten-thirty. I had an early alarm set for six. I didn't stir all night."`,
+      },
+      {
+        id: 'q2',
+        text: 'Yu Chou says he saw you in the study at 11 PM. You claim you were not there. Who is lying?',
+        key: true,
+        innocent: `"Yu Chou is mistaken. Or lying. I was briefly in the corridor near the study around that time but I did not go in. I had no reason to. The study is my mother's domain."`,
+        guilty:   `"I was absolutely not in the study. I was in my room by ten-thirty. I don't know why Yu Chou would say that unless he's deflecting from his own movements."`,
+      },
+      {
+        id: 'q3',
+        text: 'What was your relationship with Piplup?',
+        key: false,
+        innocent: `"Strained. He destroyed my shelf of trophies last year — knocked every single one off. My mother laughed. I did not."`,
+        guilty:   `"Fine. Neutral. I respected that he was my mother's pet. I kept my distance."`,
+      },
+      {
+        id: 'q4',
+        text: 'Why did you return home two weeks ago after being abroad for a year?',
+        key: true,
+        innocent: `"Dad's situation at work. I came back to assess things and figure out next steps for the family. If Dad loses his position there are financial implications. I needed to understand the numbers."`,
+        guilty:   `"Family reasons. It was time to come home. I missed Singapore. It was a natural transition — nothing dramatic."`,
+      },
+      {
+        id: 'q5',
+        text: 'Did you enter the study at any point last night?',
+        key: true,
+        innocent: `"No. I told you. I was in the corridor for perhaps thirty seconds. I did not open the study door."`,
+        guilty:   `"No. Never. Not once. That's my mother's room and I respect her space completely."`,
+      },
+      {
+        id: 'q6',
+        text: 'Where were you at 11 PM specifically?',
+        key: true,
+        innocent: `"In the corridor, as I said. I had just come from the kitchen. I passed the study door and continued to my room."`,
+        guilty:   `"In my room. In bed. I had already turned in for the night."`,
+      },
+      {
+        id: 'q7',
+        text: 'Do you stand to benefit financially if the household situation changes?',
+        key: false,
+        innocent: `"I don't appreciate the implication. But since you ask — yes, I've had conversations with Dad about the business. If he steps back, I have the skills to manage the family's investments. I was transparent about that."`,
+        guilty:   `"No. Money isn't my motivation here. I came home for family — not for inheritance games."`,
+      },
+      {
+        id: 'q8',
+        text: 'Did you hear or see anything suspicious last night?',
+        key: false,
+        innocent: `"Around one AM, after my call, I heard footsteps in the garden below my window. I assumed it was my mother — she sometimes walks at night. I thought nothing of it."`,
+        guilty:   `"Nothing at all. The house was completely quiet all night."`,
+      },
+      {
+        id: 'q9',
+        text: 'What do you know about the missing brass lion bookend?',
+        key: false,
+        innocent: `"It was in the study. Heavy piece — solid brass. If it's missing, someone with access to the study took it. Not me."`,
+        guilty:   `"I don't know anything about a bookend. I told you — I was not in the study. Not at eleven, not at any point last night."`,
+      },
+      {
+        id: 'q10',
+        text: 'Is there anything you are deliberately withholding from me?',
+        key: false,
+        innocent: `"...I heard my mother's voice in the garden around two AM. I don't know who she was speaking to. I assumed she was on the phone. I should have mentioned it."`,
+        guilty:   `"No. I have been completely cooperative. I have nothing to hide. Do you have more questions or can I go?"`,
+      }
+    ]
+  },
+  {
+    id: 'shiyao',
+    name: 'Shiyao',
+    role: 'Patriarch, Fiona\'s Husband',
+    hue: 170,
+    intro: `Shiyao received notice of his demotion eleven days ago. He has barely spoken since. He sat alone in the garden last night after dinner — several people confirm this. He was the last person to go inside before the house went quiet. He found the study door unlocked this morning, which he says was unusual. He looks like a man carrying something heavier than grief.`,
+    irritation_lines: [
+      `"...I've already said what I know."`,
+      `"Please. I'm very tired. Can we not."`,
+      `"I'm trying to cooperate but this is — it's a lot. I've answered this."`,
+      `"Detective, I would appreciate if you respected that this has been a very difficult few weeks for me."`
+    ],
+    silenced_line: `Shiyao stands up slowly, presses both hands flat on the table, and walks to the window. He stares at the garden. He does not speak again.`,
+    questions: [
+      {
+        id: 'q1',
+        text: 'Where were you between midnight and 6 AM?',
+        key: false,
+        innocent: `"I was in the garden until about eleven. Then I came inside and sat in the living room for a while. I couldn't sleep. I went to my room around one. I don't think I slept at all, really."`,
+        guilty:   `"In bed. I was exhausted. I went up after dinner — maybe nine-thirty — and I didn't get out of bed until Fiona came upstairs to tell me about Piplup."`,
+      },
+      {
+        id: 'q2',
+        text: 'How are you coping with the situation at work?',
+        key: false,
+        innocent: `"Not well. I built that division. Eighteen years. And they replaced me with someone half my age. I — forgive me. It's not relevant."`,
+        guilty:   `"I'm managing. These things happen in business. I'm already looking at next steps. It's fine."`,
+      },
+      {
+        id: 'q3',
+        text: 'You were last to come inside last night. What did you do after that?',
+        key: true,
+        innocent: `"I sat in the dark in the living room for a while. Maybe an hour. Then I checked on the boys — Kip was asleep on the sofa. I got a glass of water, went upstairs, and lay in bed thinking."`,
+        guilty:   `"I came straight inside, went upstairs, and went to bed. I was very tired."`,
+      },
+      {
+        id: 'q4',
+        text: 'When did you last see Piplup alive?',
+        key: false,
+        innocent: `"In the garden. He was near the koi pond when I came inside, around eleven. He was fine. He looked at me and did that little bow he does. It was the last time."`,
+        guilty:   `"At dinner. I wasn't really paying attention. He was there, near Fiona, as always."`,
+      },
+      {
+        id: 'q5',
+        text: 'You said the study door was unlocked this morning. How do you know it was locked before?',
+        key: true,
+        innocent: `"Because Fiona always locks it. Always. I have lived with this woman for twenty-six years. That door is always locked at night. Finding it open this morning was unusual enough that I noticed."`,
+        guilty:   `"I — I suppose I assumed. Fiona usually locks it. Maybe she forgot this time."`,
+      },
+      {
+        id: 'q6',
+        text: 'Did you hear anything during the night?',
+        key: false,
+        innocent: `"Around two in the morning I heard the garden gate — the metal one by the pond. It makes a specific sound when it opens. I assumed it was a dream. Now I'm not sure."`,
+        guilty:   `"I had sleeping pills. I take them sometimes when things are bad. I heard nothing at all."`,
+      },
+      {
+        id: 'q7',
+        text: 'What is your relationship with Piplup like?',
+        key: false,
+        innocent: `"He was Fiona's, but he liked me too. He'd sit near me when I was having bad nights. Animals know. He was good company."`,
+        guilty:   `"Pleasant. He was a nice pet. Very lively. We got along."`,
+      },
+      {
+        id: 'q8',
+        text: 'Has anyone in the household behaved strangely recently?',
+        key: false,
+        innocent: `"Zachary has been... tense since he came back. He and Fiona have been having quiet arguments behind closed doors. I don't know what about. I've had my own things to deal with."`,
+        guilty:   `"No one unusual. Everyone has been supportive actually. It's been a hard time but the family has come together."`,
+      },
+      {
+        id: 'q9',
+        text: 'Do you know anything about the missing brass lion bookend?',
+        key: false,
+        innocent: `"That was Fiona's. A gift from her father. She'd never let it out of the study. For it to be the murder weapon — if it is — that means whoever did this had access to the study. And Fiona's trust."`,
+        guilty:   `"I've seen it around the house. I don't know where it is. I don't go into the study."`,
+      },
+      {
+        id: 'q10',
+        text: 'Is there something you want to tell me that you haven\'t yet?',
+        key: false,
+        innocent: `"Piplup didn't like everyone equally. There was one person he always avoided. Whenever that person entered a room, Piplup would leave. Animals read people, Detective. I always found it interesting."`,
+        guilty:   `"No. I just want whoever did this found. Piplup was... he was good. He deserves justice."`,
+      }
+    ]
+  },
+  {
+    id: 'yuchou',
+    name: 'Yu Chou',
+    role: 'Household Guest, Tech Entrepreneur',
+    hue: 265,
+    intro: `Yu Chou has been staying at Jambol Place for three weeks, ostensibly on a "working holiday." He has three monitors set up in the guest room and rarely comes out before noon. He claims to have been awake until 4 AM working. His smart home data — he installed sensors throughout the house — should be able to verify everyone's movements. He has not volunteered this data. You will need to ask.`,
+    irritation_lines: [
+      `"Look, I've told you what I know. You're not getting more by looping."`,
+      `"This is inefficient questioning. I optimise for signal, not noise."`,
+      `"That question has already been asked and answered. Next."`,
+      `"My time is genuinely valuable. I say this without arrogance. Please move on."`
+    ],
+    silenced_line: `Yu Chou puts on his noise-cancelling headphones, opens his laptop, and begins typing. He is done with you.`,
+    questions: [
+      {
+        id: 'q1',
+        text: 'Where were you between midnight and 6 AM?',
+        key: false,
+        innocent: `"Guest room. Working. I had a product sprint deadline at four AM Singapore time. I was on video call with my team in Berlin from midnight to two-thirty, then solo work until four, then I slept."`,
+        guilty:   `"Guest room. Working until about one, then I slept. I had headphones on. I was completely offline."`,
+      },
+      {
+        id: 'q2',
+        text: 'You installed smart home sensors in this house. What did they record last night?',
+        key: true,
+        innocent: `"Motion in the garden between 1:58 AM and 2:14 AM. The study door sensor triggered at 12:47 AM — it was opened and closed. And the garden gate opened at 2:09 AM. I was going to tell you, but I wanted to understand the data first."`,
+        guilty:   `"The sensors were offline for maintenance last night. Routine firmware update — I do it on Tuesdays. Unfortunately there's no data from last night."`,
+      },
+      {
+        id: 'q3',
+        text: 'You told the police you saw Zachary in the study at 11 PM. How did you see this?',
+        key: false,
+        innocent: `"My room is at the end of the corridor. I came out to get water. The study door was ajar and I saw him at the desk — he had his back to me. I didn't say anything. I assumed he had permission."`,
+        guilty:   `"I saw the light under the door and a shadow. I assumed it was Zachary because I'd seen him near the study earlier. I could have been wrong about who it was."`,
+      },
+      {
+        id: 'q4',
+        text: 'Why haven\'t you volunteered the sensor data to the police already?',
+        key: true,
+        innocent: `"Honestly? Because the data implicates someone I've been a guest of for three weeks. I was processing it. I'm not withholding it — I was going to hand it over today. Here." (He opens his laptop and turns it to face you.)`,
+        guilty:   `"There was no data to volunteer. As I said, the sensors were in maintenance mode. I wish I had more to offer."`,
+      },
+      {
+        id: 'q5',
+        text: 'Do you know what the sensor data means for the case?',
+        key: true,
+        innocent: `"The study was accessed at 12:47 AM. The garden had motion between 1:58 and 2:14. If the bookend was taken from the study at 12:47, whoever took it had fifteen minutes before going to the garden. That is premeditation."`,
+        guilty:   `"Without any data I can only speculate, which I try not to do. Speculation is just noise."`,
+      },
+      {
+        id: 'q6',
+        text: 'What is your read on the people in this household?',
+        key: false,
+        innocent: `"Fiona is controlled in a way that suggests she is used to controlling outcomes. Zachary is strategic. Shiyao is broken in a quiet way. Kip sees more than he lets on. And animals are excellent judges of character — Piplup did not like everyone equally."`,
+        guilty:   `"I try not to form opinions about the people I stay with. It's bad for the host relationship."`,
+      },
+      {
+        id: 'q7',
+        text: 'Did you hear or see anything suspicious during the night?',
+        key: false,
+        innocent: `"At around 2 AM I heard a sound from the garden — a short, high sound. I thought it was Piplup making his distress call. I actually noted it in my journal. It woke me from a light doze."`,
+        guilty:   `"Nothing. I had my headphones in. I was fully isolated in my work space."`,
+      },
+      {
+        id: 'q8',
+        text: 'Did Piplup behave normally around you?',
+        key: false,
+        innocent: `"Actually, no. He would come to my room in the mornings and sit near my feet while I worked. He seemed to like the quiet. I liked him."`,
+        guilty:   `"I think he was indifferent to me. We didn't have much of a relationship — I was always working."`,
+      },
+      {
+        id: 'q9',
+        text: 'If the sensors were really offline, why did you hesitate when I asked about them?',
+        key: true,
+        innocent: `"I didn't hesitate. I gave you the data immediately. What you're describing — the pause, the 'processing' time — is something I do naturally before answering. I'm precise."`,
+        guilty:   `"I — I don't know what you mean. There was no hesitation. I've been very direct with you."`,
+      },
+      {
+        id: 'q10',
+        text: 'Is there anything else you can tell me that would help solve this case?',
+        key: false,
+        innocent: `"One more thing. The firmware update I run on Tuesdays — last night was Wednesday. So anyone who claims the sensors were offline is either confused or lying. They were on. All night."`,
+        guilty:   `"I've given you everything I have. I genuinely want this solved. Piplup was a good creature. He deserved better than this house gave him."`,
+      }
+    ]
+  }
+];
+
+NPCS[MURDERER_INDEX].is_murderer = true;
+
+// Key contradiction summaries for verdict
+const CONTRADICTIONS = [
+  {
+    name: 'Fiona',
+    summary: `Fiona claimed she did not wake until just before 6 AM and went directly to the kitchen. But she also told you she last saw Piplup alive at 10 PM and left him in the garden — yet the smart home sensor (corroborated by Yu Chou) shows garden motion at 1:58 AM, and Zachary heard a voice in the garden at 2 AM. Fiona also could not account for the 27-minute gap before calling police, and her claim about the bookend's location contradicts her stated ignorance of the study that night.`,
+    quote_a: `"I was in bed the entire night — I did not wake until just before six."`,
+    quote_b: `"I saw Piplup at ten o'clock... I called him inside but he would not come." — placing her in the garden at 10 PM, and sensor data placing garden activity at 2 AM.`
+  },
+  {
+    name: 'Kip',
+    summary: `Kip initially claimed he was in his room all night and went to bed at eleven. He then said he was on the sofa watching videos and fell asleep around one or two. He said he had no phone activity because he was asleep — but also said his phone died at midnight when he found the charger. He later admitted he looked out the window at 3 AM and saw someone in the garden. These accounts cannot all be true simultaneously.`,
+    quote_a: `"I was in my room the whole night. Went to bed at like eleven."`,
+    quote_b: `"I fell asleep on the sofa like around two... and then I looked out the window around three and saw someone in the garden."`
+  },
+  {
+    name: 'Zachary',
+    summary: `Zachary stated definitively he was in bed by ten-thirty and never entered the study. He later admitted to being in the corridor near the study at 11 PM. When pressed about what he was doing there, his accounts shifted — first "passing through," then "coming from the kitchen," but he also said he had slept from ten-thirty. Yu Chou's testimony and the sensor data confirm the study was accessed at 12:47 AM.`,
+    quote_a: `"I was absolutely not in the study. I was in my room by ten-thirty."`,
+    quote_b: `"I was briefly in the corridor near the study around that time..." — and Yu Chou confirms seeing him at the study desk at 11 PM.`
+  },
+  {
+    name: 'Shiyao',
+    summary: `Shiyao claimed he went to bed exhausted after dinner at nine-thirty and didn't emerge until morning. But he also described sitting alone in the garden until eleven, checking on Kip on the sofa, getting water, and lying awake in bed. He could not have gone to bed at nine-thirty and also done all these things. He also claimed to have taken sleeping pills and heard nothing — yet described hearing the garden gate at 2 AM.`,
+    quote_a: `"In bed. I was exhausted. I went up after dinner — maybe nine-thirty."`,
+    quote_b: `"I sat in the dark in the living room for a while... then I checked on Kip... then I lay in bed thinking." — and separately: "Around two in the morning I heard the garden gate."`
+  },
+  {
+    name: 'Yu Chou',
+    summary: `Yu Chou claimed his smart home sensors were offline for a firmware maintenance update last night. However, he also volunteered precise sensor data — garden motion, study door access, garden gate times — data that could only exist if the sensors were running. In his final answer, he even confirmed the firmware update runs on Tuesdays, not Wednesdays. His own words expose the lie.`,
+    quote_a: `"The sensors were offline for maintenance last night. Unfortunately there's no data from last night."`,
+    quote_b: `"The firmware update I run on Tuesdays — last night was Wednesday. So anyone who claims the sensors were offline is either confused or lying." — His own final statement contradicts his earlier claim.`
+  }
+];
+
+// ═══════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════
+const state = {
+  // askCounts[npcId][qId] = number of times asked
+  askCounts: {},
+  // answered[npcId][qId] = true if at least once
+  answered: {},
+  // silenced[npcId] = true if they've walked away
+  silenced: {},
+  notes: [],
+  currentNpc: null,
+  currentQuestion: null,
+  totalAsked: 0,
+  canAccuse: false,
+};
+
+NPCS.forEach(n => {
+  state.askCounts[n.id] = {};
+  state.answered[n.id] = {};
+  state.silenced[n.id] = false;
+  n.questions.forEach(q => { state.askCounts[n.id][q.id] = 0; });
+});
+
+const TOTAL_QUESTIONS = NPCS.reduce((s,n) => s + n.questions.length, 0);
+const MAX_ASKS = 5; // 5th ask = silence
+const WARN_AT  = 2; // irritation starts at 2nd ask of same question
+
+// ═══════════════════════════════════════════════════════════
+// SVG PORTRAITS
+// ═══════════════════════════════════════════════════════════
+function portrait(npc, w=120) {
+  const h = npc.hue;
+  const svgs = {
+    fiona: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" width="${w}" height="${w}">
+      <rect width="120" height="120" fill="#0e0e16"/>
+      <ellipse cx="60" cy="80" rx="28" ry="34" fill="hsl(${h},45%,20%)"/>
+      <path d="M32 120 Q36 88 60 84 Q84 88 88 120Z" fill="hsl(${h},50%,16%)"/>
+      <path d="M44 80 Q60 90 76 80" stroke="hsl(${h},60%,52%)" stroke-width="1.5" fill="none"/>
+      <rect x="54" y="56" width="12" height="20" rx="6" fill="hsl(30,45%,70%)"/>
+      <ellipse cx="60" cy="50" rx="23" ry="25" fill="hsl(30,45%,70%)"/>
+      <path d="M37 47 Q38 25 60 22 Q82 25 83 47" fill="hsl(${h},55%,22%)"/>
+      <ellipse cx="60" cy="24" rx="13" ry="9" fill="hsl(${h},55%,26%)"/>
+      <path d="M38 49 Q33 44 35 38 Q37 46 39 52Z" fill="hsl(${h},50%,22%)"/>
+      <path d="M82 49 Q87 44 85 38 Q83 46 81 52Z" fill="hsl(${h},50%,22%)"/>
+      <ellipse cx="50" cy="47" rx="5" ry="5.5" fill="white"/>
+      <ellipse cx="70" cy="47" rx="5" ry="5.5" fill="white"/>
+      <ellipse cx="50" cy="47.5" rx="3.5" ry="4" fill="hsl(${h},65%,30%)"/>
+      <ellipse cx="70" cy="47.5" rx="3.5" ry="4" fill="hsl(${h},65%,30%)"/>
+      <ellipse cx="51" cy="46.5" rx="1.5" ry="1.5" fill="#000"/>
+      <ellipse cx="71" cy="46.5" rx="1.5" ry="1.5" fill="#000"/>
+      <circle cx="52" cy="45.5" r="0.9" fill="white"/>
+      <circle cx="72" cy="45.5" r="0.9" fill="white"/>
+      <path d="M45 40 Q50 37 55 39" stroke="hsl(${h},45%,28%)" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <path d="M65 39 Q70 37 75 40" stroke="hsl(${h},45%,28%)" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <path d="M57 55 Q60 53 63 55" stroke="hsl(30,35%,55%)" stroke-width="1" fill="none"/>
+      <path d="M54 62 Q57 60 60 61 Q63 60 66 62" stroke="hsl(${h},55%,48%)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <circle cx="38" cy="51" r="3" fill="hsl(0,0%,83%)"/>
+      <circle cx="82" cy="51" r="3" fill="hsl(0,0%,83%)"/>
+      <line x1="67" y1="63" x2="79" y2="57" stroke="#f0f0d0" stroke-width="1.2"/>
+      <circle cx="79" cy="56" r="2" fill="hsl(30,75%,65%)"/>
+    </svg>`,
+
+    kip: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" width="${w}" height="${w}">
+      <rect width="120" height="120" fill="#0e0e16"/>
+      <ellipse cx="60" cy="84" rx="30" ry="28" fill="hsl(${h},35%,14%)"/>
+      <path d="M30 120 Q35 92 60 88 Q85 92 90 120Z" fill="hsl(${h},30%,11%)"/>
+      <rect x="54" y="58" width="12" height="22" rx="6" fill="hsl(28,48%,68%)"/>
+      <ellipse cx="60" cy="52" rx="24" ry="26" fill="hsl(28,48%,68%)"/>
+      <path d="M36 48 Q38 24 60 21 Q82 24 84 48" fill="hsl(${h},40%,18%)"/>
+      <path d="M84 48 Q88 55 86 65 Q82 58 82 50Z" fill="hsl(${h},40%,18%)"/>
+      <path d="M36 48 Q32 55 34 65 Q38 58 38 50Z" fill="hsl(${h},40%,18%)"/>
+      <ellipse cx="50" cy="50" rx="5.5" ry="6" fill="white"/>
+      <ellipse cx="70" cy="50" rx="5.5" ry="6" fill="white"/>
+      <ellipse cx="50" cy="50.5" rx="3.8" ry="4.2" fill="hsl(${h},55%,25%)"/>
+      <ellipse cx="70" cy="50.5" rx="3.8" ry="4.2" fill="hsl(${h},55%,25%)"/>
+      <ellipse cx="50.5" cy="50" rx="2" ry="2" fill="#000"/>
+      <ellipse cx="70.5" cy="50" rx="2" ry="2" fill="#000"/>
+      <circle cx="51.5" cy="49" r="1" fill="white"/>
+      <circle cx="71.5" cy="49" r="1" fill="white"/>
+      <path d="M44 42 Q49 40 54 42" stroke="hsl(${h},35%,20%)" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <path d="M66 42 Q71 40 76 42" stroke="hsl(${h},35%,20%)" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <path d="M55 64 Q57.5 62 60 63 Q62.5 62 65 64" stroke="hsl(28,38%,50%)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <rect x="42" y="80" width="36" height="6" rx="3" fill="hsl(${h},30%,22%)"/>
+      <rect x="48" y="86" width="24" height="28" fill="hsl(${h},28%,18%)"/>
+    </svg>`,
+
+    zachary: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" width="${w}" height="${w}">
+      <rect width="120" height="120" fill="#0e0e16"/>
+      <ellipse cx="60" cy="82" rx="30" ry="30" fill="hsl(${h},40%,11%)"/>
+      <path d="M42 78 L60 86 L78 78 L76 120 L44 120Z" fill="hsl(${h},35%,9%)"/>
+      <path d="M53 74 L60 80 L67 74 L64 88 L56 88Z" fill="hsl(0,0%,86%)"/>
+      <rect x="54" y="56" width="12" height="22" rx="5" fill="hsl(${h},18%,62%)"/>
+      <ellipse cx="60" cy="48" rx="23" ry="25" fill="hsl(${h},18%,62%)"/>
+      <path d="M37 44 Q38 24 60 21 Q82 24 83 44" fill="hsl(${h},12%,52%)"/>
+      <path d="M37 44 Q41 30 54 28" fill="hsl(${h},12%,56%)"/>
+      <ellipse cx="50" cy="48" rx="5" ry="5.5" fill="white"/>
+      <ellipse cx="70" cy="48" rx="5" ry="5.5" fill="white"/>
+      <ellipse cx="50.5" cy="48.5" rx="3.5" ry="4" fill="hsl(${h},55%,22%)"/>
+      <ellipse cx="70.5" cy="48.5" rx="3.5" ry="4" fill="hsl(${h},55%,22%)"/>
+      <ellipse cx="51" cy="48" rx="1.8" ry="1.8" fill="#000"/>
+      <ellipse cx="71" cy="48" rx="1.8" ry="1.8" fill="#000"/>
+      <circle cx="52" cy="47" r="0.9" fill="white"/>
+      <circle cx="72" cy="47" r="0.9" fill="white"/>
+      <path d="M45 41 Q50 39 55 41" stroke="hsl(${h},15%,38%)" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M65 41 Q70 39 75 41" stroke="hsl(${h},15%,38%)" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M53 61 L67 61" stroke="hsl(${h},12%,42%)" stroke-width="2" stroke-linecap="round"/>
+      <path d="M74 78 L78 74 L80 78" fill="hsl(${h},60%,48%)"/>
+      <circle cx="68" cy="47" r="7" stroke="hsl(${h},55%,58%)" stroke-width="1.2" fill="none"/>
+      <line x1="75" y1="47" x2="80" y2="51" stroke="hsl(${h},55%,58%)" stroke-width="1"/>
+    </svg>`,
+
+    shiyao: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" width="${w}" height="${w}">
+      <rect width="120" height="120" fill="#0e0e16"/>
+      <ellipse cx="60" cy="84" rx="28" ry="28" fill="hsl(${h},30%,14%)"/>
+      <path d="M32 120 Q36 90 60 86 Q84 90 88 120Z" fill="hsl(${h},25%,12%)"/>
+      <rect x="54" y="57" width="12" height="22" rx="5" fill="hsl(${h},20%,58%)"/>
+      <ellipse cx="60" cy="50" rx="24" ry="26" fill="hsl(${h},20%,58%)"/>
+      <path d="M36 45 Q38 23 60 20 Q82 23 84 45" fill="hsl(${h},15%,35%)"/>
+      <path d="M36 45 Q38 35 48 30 Q44 40 42 48Z" fill="hsl(${h},10%,40%)"/>
+      <ellipse cx="49" cy="50" rx="5.5" ry="5.5" fill="white"/>
+      <ellipse cx="71" cy="50" rx="5.5" ry="5.5" fill="white"/>
+      <ellipse cx="49" cy="50.5" rx="3.8" ry="3.8" fill="hsl(${h},45%,22%)"/>
+      <ellipse cx="71" cy="50.5" rx="3.8" ry="3.8" fill="hsl(${h},45%,22%)"/>
+      <ellipse cx="49.5" cy="50" rx="2" ry="2" fill="#000"/>
+      <ellipse cx="71.5" cy="50" rx="2" ry="2" fill="#000"/>
+      <circle cx="50.5" cy="49" r="1" fill="white"/>
+      <circle cx="72.5" cy="49" r="1" fill="white"/>
+      <path d="M43 42 Q49 44 55 42" stroke="hsl(${h},15%,32%)" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <path d="M65 42 Q71 44 77 42" stroke="hsl(${h},15%,32%)" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <path d="M54 64 Q57 67 60 66 Q63 67 66 64" stroke="hsl(${h},18%,44%)" stroke-width="1.5" fill="none"/>
+      <line x1="44" y1="68" x2="48" y2="66" stroke="hsl(${h},15%,45%)" stroke-width="1"/>
+      <line x1="54" y1="56" x2="50" y2="54" stroke="hsl(${h},15%,45%)" stroke-width="0.8"/>
+    </svg>`,
+
+    yuchou: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" width="${w}" height="${w}">
+      <rect width="120" height="120" fill="#0e0e16"/>
+      <ellipse cx="60" cy="84" rx="28" ry="28" fill="hsl(${h},35%,12%)"/>
+      <path d="M32 120 Q36 90 60 86 Q84 90 88 120Z" fill="hsl(${h},30%,10%)"/>
+      <rect x="38" y="80" width="44" height="6" rx="2" fill="hsl(${h},40%,18%)"/>
+      <rect x="54" y="57" width="12" height="22" rx="5" fill="hsl(28,42%,65%)"/>
+      <ellipse cx="60" cy="50" rx="24" ry="26" fill="hsl(28,42%,65%)"/>
+      <path d="M36 45 Q38 22 60 19 Q82 22 84 45" fill="hsl(${h},25%,15%)"/>
+      <rect x="40" y="44" width="40" height="10" rx="5" fill="hsl(${h},50%,55%)" opacity="0.9"/>
+      <rect x="41" y="45" width="16" height="8" rx="4" fill="hsl(200,60%,80%)" opacity="0.7"/>
+      <rect x="63" y="45" width="16" height="8" rx="4" fill="hsl(200,60%,80%)" opacity="0.7"/>
+      <ellipse cx="49" cy="49" rx="5" ry="5" fill="hsl(200,70%,80%)" opacity="0.5"/>
+      <ellipse cx="71" cy="49" rx="5" ry="5" fill="hsl(200,70%,80%)" opacity="0.5"/>
+      <ellipse cx="49" cy="49" rx="3.5" ry="3.5" fill="hsl(${h},60%,22%)"/>
+      <ellipse cx="71" cy="49" rx="3.5" ry="3.5" fill="hsl(${h},60%,22%)"/>
+      <circle cx="50" cy="48" r="1.2" fill="white"/>
+      <circle cx="72" cy="48" r="1.2" fill="white"/>
+      <path d="M44 39 Q49 37 54 39" stroke="hsl(${h},20%,18%)" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <path d="M66 39 Q71 37 76 39" stroke="hsl(${h},20%,18%)" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <path d="M54 63 Q60 60 66 63" stroke="hsl(28,35%,48%)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <line x1="36" y1="80" x2="36" y2="120" stroke="hsl(${h},30%,20%)" stroke-width="1.5"/>
+      <line x1="84" y1="80" x2="84" y2="120" stroke="hsl(${h},30%,20%)" stroke-width="1.5"/>
+    </svg>`
+  };
+  return svgs[npc.id] || svgs.yuchou;
+}
+
+// ═══════════════════════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════════════════════
+function renderGrid() {
+  const grid = document.getElementById('npc-grid');
+  grid.innerHTML = '';
+  NPCS.forEach(npc => {
+    const anyAnswered = Object.values(state.answered[npc.id]).some(Boolean);
+    const allAnswered = npc.questions.every(q => state.answered[npc.id][q.id]);
+    const silenced    = state.silenced[npc.id];
+    const selected    = state.currentNpc === npc.id;
+
+    const card = document.createElement('div');
+    card.className = ['npc-card',
+      selected    ? 'selected'    : '',
+      silenced    ? 'silenced'    : '',
+      allAnswered ? 'interviewed' : ''
+    ].join(' ').trim();
+
+    const svg = portrait(npc, 120);
+    card.innerHTML = `
+      ${svg}
+      <div class="npc-info">
+        <div class="npc-name">${npc.name}</div>
+        <div class="npc-role">${npc.role}</div>
+        <div class="npc-status">${
+          silenced    ? '✕ Refused to continue' :
+          allAnswered ? '✓ Fully Questioned' :
+          anyAnswered ? '◈ In Progress' :
+                       '○ Not Interviewed'
+        }</div>
+      </div>`;
+    card.addEventListener('click', () => openDialogue(npc.id));
+    grid.appendChild(card);
+  });
+}
+
+function openDialogue(npcId) {
+  const npc = NPCS.find(n => n.id === npcId);
+  state.currentNpc = npcId;
+  state.currentQuestion = null;
+
+  const panel = document.getElementById('dialogue-panel');
+  panel.style.display = 'block';
+
+  // Header
+  document.getElementById('dialogue-header').innerHTML = `
+    ${portrait(npc, 64)}
+    <div>
+      <div class="dialogue-npc-name">${npc.name}</div>
+      <div class="dialogue-npc-role">${npc.role}</div>
+    </div>
+    <button class="close-btn" onclick="closeDialogue()">✕</button>`;
+
+  // Intro
+  document.getElementById('char-intro').textContent = npc.intro;
+
+  // Silenced banner
+  const silMsg = document.getElementById('silenced-msg');
+  if (state.silenced[npcId]) {
+    silMsg.style.display = 'block';
+    silMsg.textContent   = npc.silenced_line;
+  } else {
+    silMsg.style.display = 'none';
+  }
+
+  // Default answer area
+  document.getElementById('answer-speaker').textContent = `${npc.name}:`;
+  document.getElementById('answer-content').textContent = 'Select a question to begin the interrogation.';
+  document.getElementById('answer-content').className   = 'answer-content';
+  document.getElementById('irritation-bar').innerHTML   = '';
+
+  renderTabs(npcId);
+  renderGrid();
+  panel.scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+function renderTabs(npcId) {
+  const npc  = NPCS.find(n => n.id === npcId);
+  const tabs = document.getElementById('question-tabs');
+  tabs.innerHTML = '';
+
+  npc.questions.forEach(q => {
+    const count   = state.askCounts[npcId][q.id];
+    const answered = state.answered[npcId][q.id];
+    const silenced = state.silenced[npcId];
+
+    let cls = 'q-tab';
+    if (silenced)        cls += ' silenced-tab';
+    else if (count >= MAX_ASKS-1) cls += ' maxed';
+    else if (count >= WARN_AT)   cls += ' warned';
+    else if (answered)           cls += ' answered';
+    if (state.currentQuestion === q.id) cls += ' active';
+
+    const countBadge = count > 0 ? `<span class="ask-count">(×${count})</span>` : '';
+
+    const btn = document.createElement('button');
+    btn.className   = cls;
+    btn.dataset.qid = q.id;
+    btn.innerHTML   = q.text + countBadge;
+    if (!silenced) btn.addEventListener('click', () => askQuestion(npcId, q.id));
+    tabs.appendChild(btn);
+  });
+}
+
+function askQuestion(npcId, qId) {
+  if (state.silenced[npcId]) return;
+
+  const npc = NPCS.find(n => n.id === npcId);
+  const q   = npc.questions.find(x => x.id === qId);
+
+  state.currentQuestion = qId;
+  const count = state.askCounts[npcId][qId];
+
+  // Fifth ask: silenced
+  if (count >= MAX_ASKS - 1) {
+    state.silenced[npcId] = true;
+    const silMsg = document.getElementById('silenced-msg');
+    silMsg.style.display = 'block';
+    silMsg.textContent   = npc.silenced_line;
+    document.getElementById('answer-content').textContent = '';
+    document.getElementById('answer-speaker').textContent = '';
+    document.getElementById('irritation-bar').innerHTML   = '';
+    renderTabs(npcId);
+    renderGrid();
+    updateProgress();
+    return;
+  }
+
+  state.askCounts[npcId][qId]++;
+  const newCount = state.askCounts[npcId][qId];
+  const isFirst  = newCount === 1;
+
+  if (!state.answered[npcId][qId]) {
+    state.answered[npcId][qId] = true;
+    state.totalAsked++;
+    const answer = npc.is_murderer ? q.guilty : q.innocent;
+    state.notes.push({ npc: npc.name, topic: q.text, text: answer });
+  }
+
+  // Build response
+  let responseText;
+  const baseAnswer = npc.is_murderer ? q.guilty : q.innocent;
+
+  if (isFirst) {
+    responseText = baseAnswer;
+  } else {
+    const irritIdx = Math.min(newCount - 2, npc.irritation_lines.length - 1);
+    const irritLine = npc.irritation_lines[irritIdx];
+    responseText = `${irritLine}\n\n${baseAnswer}`;
+  }
+
+  // Display
+  const speaker = document.getElementById('answer-speaker');
+  const content = document.getElementById('answer-content');
+  speaker.textContent = `${npc.name}:`;
+  content.textContent = responseText;
+  content.className   = 'answer-content fade-in';
+  // Re-trigger animation
+  void content.offsetWidth;
+  content.className = 'answer-content fade-in';
+
+  // Irritation bar
+  renderIrritationBar(newCount);
+
+  renderTabs(npcId);
+  renderGrid();
+  updateProgress();
+  checkAccuse();
+}
+
+function renderIrritationBar(count) {
+  const bar = document.getElementById('irritation-bar');
+  bar.innerHTML = '';
+  const label = document.createElement('span');
+  label.className = 'irritation-label';
+  label.textContent = 'PATIENCE:';
+  bar.appendChild(label);
+  for (let i = 1; i <= MAX_ASKS - 1; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'irritation-dot' + (i < count ? (count >= MAX_ASKS - 1 ? ' red' : ' lit') : '');
+    bar.appendChild(dot);
+  }
+}
+
+function closeDialogue() {
+  document.getElementById('dialogue-panel').style.display = 'none';
+  state.currentNpc = null;
+  renderGrid();
+}
+
+function updateProgress() {
+  const pct = Math.round((state.totalAsked / TOTAL_QUESTIONS) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = `${state.totalAsked} of ${TOTAL_QUESTIONS} questions answered`;
+}
+
+function checkAccuse() {
+  if (state.canAccuse) return;
+  const anyFromEach = NPCS.every(n => Object.values(state.answered[n.id]).some(Boolean));
+  if (anyFromEach) {
+    state.canAccuse = true;
+    showAccusePanel();
+  }
+}
+
+function showAccusePanel() {
+  const panel = document.getElementById('accuse-panel');
+  panel.style.display = 'block';
+  const grid  = document.getElementById('accuse-grid');
+  grid.innerHTML = '';
+  NPCS.forEach(npc => {
+    const btn = document.createElement('button');
+    btn.className = 'accuse-btn';
+    btn.textContent = npc.name;
+    btn.addEventListener('click', () => makeAccusation(npc.id));
+    grid.appendChild(btn);
+  });
+  panel.scrollIntoView({ behavior:'smooth' });
+}
+
+function makeAccusation(accusedId) {
+  const accused  = NPCS.find(n => n.id === accusedId);
+  const murderer = NPCS.find(n => n.is_murderer);
+  const correct  = accusedId === murderer.id;
+  const contra   = CONTRADICTIONS[MURDERER_INDEX];
+
+  document.getElementById('splash').style.display  = 'none';
+  document.getElementById('game').style.display    = 'none';
+  const vDiv = document.getElementById('verdict');
+  vDiv.style.display = 'flex';
+
+  document.getElementById('verdict-card').innerHTML = `
+    <div class="verdict-eyebrow ${correct ? 'verdict-correct' : 'verdict-wrong'}">
+      ${correct ? '✓ Case Closed' : '✗ Wrong Accusation'}
+    </div>
+    <div class="verdict-headline" style="color:${correct ? 'var(--gold)' : 'var(--red)'}">
+      ${correct ? `${murderer.name}<br>is Guilty.` : `${accused.name}<br>is Innocent.`}
+    </div>
+    <div class="verdict-divider"></div>
+    ${correct ? `
+      <p class="verdict-text">
+        Sharp work, Detective. ${murderer.name} killed Piplup at Jambol Place using the brass lion bookend taken from Fiona's study.
+        The web of lies was elaborate — but every liar leaves a thread out of place.
+      </p>
+      <div class="verdict-contradiction">
+        <span class="label">The Contradiction That Sealed It</span>
+        <p>${contra.summary}</p>
+        <br>
+        <p><em>"${contra.quote_a}"</em></p>
+        <p style="color:var(--red);margin:6px 0">— directly contradicted by —</p>
+        <p><em>"${contra.quote_b}"</em></p>
+      </div>
+    ` : `
+      <p class="verdict-text">
+        A regrettable misstep. ${accused.name} has a verifiable alibi. The real killer — <strong style="color:var(--gold)">${murderer.name}</strong> — is still at large.
+        Go back. Listen more carefully. The lie is already in your notes.
+      </p>
+      <div class="verdict-contradiction">
+        <span class="label">Hint</span>
+        <p>Look again at <strong>${murderer.name}'s</strong> answers. Ask about their whereabouts, then ask about what they saw or heard. The timeline does not survive both questions.</p>
+      </div>
+    `}
+    <br>
+    <button class="btn-primary" onclick="location.reload()">New Investigation</button>
+  `;
+}
+
+function openNotes() {
+  document.getElementById('notes-panel').classList.add('open');
+  const content = document.getElementById('notes-content');
+  if (state.notes.length === 0) {
+    content.innerHTML = '<p class="empty-notes">No notes yet. Begin interviewing the suspects.</p>';
+  } else {
+    content.innerHTML = state.notes.map(n => `
+      <div class="note-entry">
+        <div class="note-npc">${n.npc}</div>
+        <div class="note-topic">${n.topic}</div>
+        <div>${n.text}</div>
+      </div>`).join('');
+  }
+}
+
+function closeNotes() { document.getElementById('notes-panel').classList.remove('open'); }
+
+function startGame() {
+  document.getElementById('splash').style.display  = 'none';
+  document.getElementById('game').style.display    = 'block';
+  document.getElementById('verdict').style.display = 'none';
+  renderGrid();
+}
+</script>
+</body>
+</html>
